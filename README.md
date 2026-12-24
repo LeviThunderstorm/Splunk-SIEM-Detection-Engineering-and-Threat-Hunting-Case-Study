@@ -14,7 +14,7 @@ My sysmon log telemetry is received into an index named sysmon, because i needed
 
 If you look at the field section to the left of the screen, you will see a field named app. In this field I looked for Sangoma listed amongst other software captured in the log. 
 
-![S2.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20S/S2.png)
+![S2.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S2.png)
 
 Narrowing down on Sangoma alone, i used the splunk query you see in the image.
 **index=sysmon EventCode=3 app=*sangoma***
