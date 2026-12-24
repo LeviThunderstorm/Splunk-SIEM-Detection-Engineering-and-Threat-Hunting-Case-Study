@@ -1,4 +1,4 @@
-# SIEM Detection Engineering & Threat Hunting Case Study For Sangoma Switchvox Softphone VoIP
+# SIEM Detection Engineering and Threat Hunting Case Study For Sangoma Switchvox Softphone VoIP
 
 In a telemedicine clinic,  **VoIP (voice over IP)** communication is widely used. **Sangoma Softphone** is a popular VoIP platform. Using Splunk and Sysmon, I conducted proactive threat hunting and baselining in a real time production environment across endpoint computers. Rather than relying on simulated traffic inside a virtual environment, this analysis was performed directly on live workstations operating in a clinical environment. The intent was to ensure that the endpoints aren't compromised, leveraged for eavesdropping, or spoofed by malicious binaries. **Kindly note that, because of NDA policies, I made certain information obscured.**
 
@@ -10,16 +10,16 @@ My sysmon log telemetry is received into an index named sysmon, because i needed
 
 **index=sysmon EventCode=3**
 
-![S1.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20S/S1.png)
+![S1.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20S/S1.png)
 
 If you look at the field section to the left of the screen, you will see a field named app. In this field I looked for Sangoma listed amongst other software captured in the log. 
 
-![S2.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20S/S2.png)
+![S2.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20S/S2.png)
 
 Narrowing down on Sangoma alone, i used the splunk query you see in the image.
 **index=sysmon EventCode=3 app=*sangoma***
 
-![S3.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20S/S3.png)
+![S3.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20S/S3.png)
 
 Now I begin looking for destination IPs that Sangoma communicated with. You will find a local IP address and the rest external IP addresses. Also noticed the resolved hostnames these IPs were resolved to, categorized as **DestinationHostname.**
 
