@@ -2,7 +2,7 @@
 
 In a telemedicine clinic,  **VoIP (voice over IP)** communication is widely used. **Sangoma Softphone** is a popular VoIP platform. Using Splunk and Sysmon, I conducted proactive threat hunting and baselining in a real time production environment across endpoint computers. Rather than relying on simulated traffic inside a virtual environment, this analysis was performed directly on live workstations operating in a clinical environment. The intent was to ensure that the endpoints aren't compromised, leveraged for eavesdropping, or spoofed by malicious binaries. **Kindly note that, because of NDA policies, I made certain information obscured.**
 
-Using **Sysmon telemetry (EventCode 1 for Process Creation and EventCode 3 for Network Connections)** alongside the **MITRE ATT&CK framework**, my goal was to map out exactly who and what Sangoma communicates with, verify binary integrity, identify software version drift, and construct automated SIEM detection rules.
+Using **Sysmon telemetry (EventCode 1 for Process Creation and EventCode 3 for Network Connections)** alongside the **MITRE ATTandCK framework**, my goal was to map out exactly who and what Sangoma communicates with, verify binary integrity, identify software version drift, and construct automated SIEM detection rules.
 
 [**Click Here read the official documentation for Sysmon EventCodes**](https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/sysmon-events)
 
@@ -33,31 +33,31 @@ Now I begin looking for destination IPs that Sangoma communicated with. You will
 
 If you perform a nslookup on the IPs you’ll get to realize that these IPs are very safe.
 
-![S4.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S4.png)
+![S4.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S4.png)
 
-![S7.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S7.png)
+![S7.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S7.png)
 
 This is was the nslookup scan I did for the IP `52.4.138.215, which pointed to Amazon Technologies.`
 
-![S8.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S8.png)
+![S8.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S8.png)
 
 I also observed some Sangoma communicated via Ports DNS 53, https 443, 6443, 5353, and then random ports within the range of 10000 - 20000.
 
-![S5.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S5.png)
+![S5.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S5.png)
 
 Because the Sangoma is hosted by live computers, you can see local IPs listed in the source IP field. The communications were outbound, originating from the PCs to the external world.
 
-![S6.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S6.png)
+![S6.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S6.png)
 
-Taking things further, I had to inspect Ports 6443 & 5353, since there aren’t standard known ports.
+Taking things further, I had to inspect Ports 6443 and 5353, since there aren’t standard known ports.
 
 **index=sysmon EventCode=3 app=*sangoma* dest_port=6443**
 
-![S9.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S9.png)
+![S9.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S9.png)
 
-![S10.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S10.png)
+![S10.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S10.png)
 
-![S11.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S11.png)
+![S11.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S11.png)
 
 I got to discover the Sangoma communicates to AWS EC2 resources and the destination port in the EC2 instance cloud infrastructure is 6443. An outbound control channel to AWS cloud infrastructure with IP **52.4.138.215**.
 
@@ -67,11 +67,11 @@ index=sysmon EventCode=3 app=*sangoma* dest_port=5353
 
 We will see something interesting here, that this sangoma uses a mDNS to inquire for the presence of other Sangoma apps in the same local network. You the source IP as 224.0.0.251 and the destination of the traffic ends in actual live computers, with their IPs listed. The 10.6.12.2 IP happens to be an IP issued by a VPN used; it’s a safe IP here.
 
-![S12.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S12.png)
+![S12.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S12.png)
 
-![S14.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S14.png)
+![S14.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S14.png)
 
-![S13.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S13.png)
+![S13.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S13.png)
 
 For the random IPs we see with Sangoma, range 10000 - 20000, there’s an explanation for this.
 
@@ -79,6 +79,6 @@ For the random IPs we see with Sangoma, range 10000 - 20000, there’s an explan
 
 **index=sysmon EventCode=1 OR EventCode=3 app=*sangoma* | table Computer, DestinationHostname, DestinationIp, dest_port, transport**
 
-![Screenshot 2026-10-12 200805.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/Screenshot_2026-10-12_200805.png)
+![Screenshot 2026-10-12 200805.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/Screenshot_2026-10-12_200805.png)
 
-![S15.png](SIEM%20Detection%20Engineering%20&%20Threat%20Hunting%20Case%20Study/S15.png)
+![S15.png](SIEM%20Detection%20Engineering%20and%20Threat%20Hunting%20Case%20Study/S15.png)
